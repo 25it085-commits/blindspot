@@ -3,10 +3,10 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 
-COPY backend/requirements.txt backend/requirements.txt
-RUN pip install --no-cache-dir -r backend/requirements.txt
+COPY Backend/requirement.txt Backend/requirement.txt
+RUN pip install --no-cache-dir -r Backend/requirement.txt
 
-COPY backend backend
+COPY Backend Backend
 COPY frontend frontend
 
 # Several workers handle concurrent users. Scale further by running more containers.
