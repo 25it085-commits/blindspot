@@ -1,0 +1,31 @@
+# ARGES - voice-guided street safety aid
+
+Phone camera -> Gemini (sees) -> safety rules (decides) -> ElevenLabs agent (speaks).
+Assistive aid only. It is not a replacement for a cane or guide dog.
+
+## Setup
+1. Create the ElevenLabs agent using `elevenlabs_agent_setup.md`. Copy the Agent ID.
+2. Copy `.env.example` to `.env` and fill in the 3 values.
+3. Run locally (from the `arges` folder):
+   ```
+   python -m venv venv
+   venv\Scripts\activate        (Windows)   |   source venv/bin/activate   (Mac/Linux)
+   pip install -r backend/requirements.txt
+   uvicorn backend.app:app --reload
+   ```
+   Open http://localhost:8000 (camera works on localhost).
+4. Deploy (Render / Railway / Cloud Run) using the Dockerfile. Set the 4 variables from `.env.example` as environment variables on the host. Phones need HTTPS, which these hosts provide.
+
+## How it is built
+- `Backend/app.py`: signed ElevenLabs session URL (key stays on server), `/api/look` (frame -> Gemini -> safety rules), rate limit, latency logs.
+- `frontend/index.html`: big accessible Start/Stop button, camera-active banner, vibration on high-priority hazards, ElevenLabs client tool `look_now`.
+- Safety rules: low confidence, errors or timeouts become "unsure / stop and wait". A high-priority hazard never returns "go".
+
+## Scalability notes
+Stateless server, so run several containers. The rate limiter is in memory; use Redis if you run more than one instance. Each request costs one Gemini call.
+
+## Known limits
+Single-frame analysis can miss side traffic. Night, crowds and blur reduce accuracy. No offline mode yet.
+
+## AI tools disclosure
+Gemini (scene analysis), ElevenLabs (voice agent), Claude by Anthropic (AI coding assistant). Libraries: FastAPI, Uvicorn, httpx, python-dotenv, @elevenlabs/client.
